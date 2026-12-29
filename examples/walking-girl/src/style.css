@@ -1,0 +1,20 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #d7ecf5; color: #4a3344; font: 15px/1.4 "Segoe UI", system-ui, sans-serif; }
+#view { display: block; width: 100vw; height: 100vh; touch-action: none; cursor: grab; }
+#view:active { cursor: grabbing; }
+#hud { position: fixed; inset: auto 16px 16px; display: flex; gap: 8px; align-items: center; pointer-events: none; }
+#hud p { margin: 0 auto 0 0; padding: 8px 14px; border-radius: 12px; background: #fffaf6e6; }
+#hud b { margin-left: 10px; color: #c2456f; }
+#hud b:first-child { margin-left: 0; }
+#hud button, #weather button { pointer-events: auto; padding: 8px 16px; border: 2px solid #f2a7c3; border-radius: 12px; background: #fffaf6; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+#hud button:hover, #weather button:hover { background: #ffe9f1; }
+#hud button:focus-visible, #weather button:focus-visible { outline: 3px solid #5fa8d8; outline-offset: 2px; }
+#hud button[aria-pressed="true"], #weather button[aria-pressed="true"] { background: #f2a7c3; }
+#weather { position: fixed; inset: 16px 16px auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; pointer-events: none; }
+#weather > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#weather button { padding: 6px 12px; font-size: 14px; }
+#weather output { min-width: 58px; padding: 6px 10px; border-radius: 12px; background: #fffaf6e6; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
+#loading { position: fixed; inset: 0; display: grid; place-content: center; gap: 14px; justify-items: center; padding: 24px; text-align: center; background: #d7ecf5; font-size: 20px; font-weight: 600; }
+#loading > i { width: 240px; height: 12px; border-radius: 6px; background: #ffffffb0; overflow: hidden; }
+#bar { display: block; width: 0; height: 100%; border-radius: 6px; background: #f2a7c3; }
+@media (hover: none), (max-width: 720px) { #hud p { display: none; } #hud { justify-content: flex-end; } }

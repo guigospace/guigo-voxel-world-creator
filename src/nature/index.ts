@@ -1,0 +1,16 @@
+import './textures.js';
+export { tree, TREE_SPECIES, type TreeSpecies } from './trees/tree.js';
+export { grassField } from './plants/grass-field.js';
+export { fern, flowers, grassTuft, lilyPads, reeds } from './plants/ground-cover.js';
+export { bamboo, bush, hedge } from './plants/shrubs.js';
+export { mushroom } from './plants/fungi.js';
+export { cactus, coral } from './plants/dry-land.js';
+export { fallenLog, stump } from './plants/deadwood.js';
+export { rock } from './rocks/rock.js';
+export { CRYSTAL_COLORS, crystalCluster, iceSpikes, stalagmites } from './rocks/crystals.js';
+export { rockPool } from './rocks/pool.js';
+export { caveEntrance } from './caves/entrance.js';
+export { caveChamber, FLOOR_HEIGHT, PASSAGE } from './caves/chamber.js';
+export { cave } from './caves/cave.js';
+export { grove } from './groves/grove.js';
+export { GROVE_SPECIES, type GroveMix } from './groves/palettes.js';

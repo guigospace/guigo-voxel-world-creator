@@ -1,0 +1,8 @@
+{
+  "name": "guigo-voxel-world-creator",
+  "version": "0.1.0",
+  "description": "Create and edit voxel worlds, cities, fortresses, POIs, interiors and world map dioramas for Three.js games: skill + MCP server.",
+  "author": { "name": "guigospace" },
+  "license": "MIT",
+  "keywords": ["voxel", "three.js", "procedural", "gamedev"]
+}

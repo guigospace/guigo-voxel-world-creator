@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "guigo-voxel-world": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT:-.}/bundle/cli.mjs", "mcp"]
+    }
+  }
+}

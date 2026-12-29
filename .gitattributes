@@ -1,0 +1,4 @@
+* text=auto eol=lf
+bundle/** linguist-generated -diff
+app/editor.html linguist-generated -diff
+examples/walking-girl.html linguist-generated -diff

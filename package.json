@@ -1,0 +1,71 @@
+{
+  "name": "guigo-voxel-world-creator",
+  "version": "0.1.0",
+  "description": "Procedural voxel world and structure generator for Three.js: package + Claude skill + MCP server (built on guigo-voxel-engine).",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./render": {
+      "types": "./dist/render/index.d.ts",
+      "default": "./dist/render/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    }
+  },
+  "bin": {
+    "guigo-voxel-world": "dist/mcp/cli.js"
+  },
+  "files": [
+    "dist",
+    "bundle",
+    "skills",
+    "app/editor.html",
+    ".claude-plugin",
+    ".mcp.json"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "preview": "tsx scripts/preview.ts",
+    "mcp": "tsx src/mcp/cli.ts mcp",
+    "build:bundle": "tsx scripts/build-bundle.ts",
+    "build:catalog": "tsx scripts/build-catalog.ts",
+    "build:app": "tsx scripts/build-app.ts editor",
+    "build:example": "tsx scripts/build-app.ts example",
+    "build:all": "npm run build && npm run build:bundle && npm run build:catalog && npm run build:app && npm run build:example",
+    "prepare": "npm run build"
+  },
+  "peerDependencies": {
+    "guigo-voxel-engine": ">=0.4.0 <0.5.0",
+    "three": ">=0.170.0 <0.188.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/three": "^0.187.0",
+    "esbuild": "^0.28.0",
+    "guigo-voxel-character-creator": "github:guigospace/guigo-voxel-character-creator#v0.3.1",
+    "guigo-voxel-engine": "github:guigospace/guigo-voxel-engine#v0.4.1",
+    "guigo-voxel-rig": "github:guigospace/guigo-voxel-rig#v0.4.0",
+    "three": "0.187.0",
+    "tsx": "^4.23.0",
+    "typescript": "~5.9.0",
+    "vitest": "^5.1.0"
+  },
+  "license": "MIT"
+}
