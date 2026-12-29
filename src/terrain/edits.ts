@@ -205,7 +205,7 @@ export function prepareRiver(e: RiverInput, ctx: EditContext): PreparedEdit & { 
 /** Prepares an edit against the ground left by the previous ones. Tunnels and hollows are handled apart (they carve the finished ground). */
 export function prepareEdit(e: TerrainEdit, ctx: EditContext): PreparedEdit | null {
   switch (e.type) {
-    case 'tunnel': case 'hollow': return null;
+    case 'tunnel': case 'hollow': case 'cave': return null;
     case 'path': return e.points.length ? preparePath(e, ctx) : null;
     case 'pads': return preparePads(e, ctx);
     case 'river': return e.points.length ? prepareRiver(e, ctx) : null;

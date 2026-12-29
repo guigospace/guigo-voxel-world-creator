@@ -40,6 +40,8 @@ describe('things on slopes', () => {
       let hidden = 0, all = 0;
       for (const m of s.models) {
         const def = getGenerator(m.asset!);
+        // what is in a cave is under the ground on purpose
+        if (m.tags.includes('interior')) continue;
         if ((def.category !== 'prop' && def.category !== 'nature') || def.kind !== 'model' || def.followsGround || /^(tree|dock|boat|bridge|reeds|lily-pads|pond)$/.test(def.id)) continue;
         const f = footprintOf(m.asset!)!, { position: [x, y, z] } = m.transform;
         all++; if (s.terrain!.height(x, z) - y > 0.5 * (f.height ?? 1) * m.transform.scale) hidden++;

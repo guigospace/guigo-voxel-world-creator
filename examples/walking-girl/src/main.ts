@@ -1,6 +1,6 @@
 /**
  * A girl walking through a generated world. Reading order: world.ts (the place), girl.ts (the character),
- * player.ts (movement), weather-bar.ts (buttons of the weather), this file (puts everything together). `?seed=12` in the address opens another world.
+ * player.ts (movement), weather-bar.ts (buttons of the weather), this file (puts everything together). `?seed=12` in the address opens another world, `?terreno=montanhas` a mountain range.
  */
 import { CollisionWorld, createTerrain, isUnderground, resolveScene } from 'guigo-voxel-world-creator';
 import * as THREE from 'three';
@@ -11,7 +11,7 @@ import { createInput } from './input.js';
 import { Player } from './player.js';
 import { Stroll } from './stroll.js';
 import { createWeatherBar } from './weather-bar.js';
-import { createValley, longestRoad } from './world.js';
+import { caveMouths, createValley, longestRoad } from './world.js';
 
 const element = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const canvas = element<HTMLCanvasElement>('view'), loading = element('loading'), bar = element('bar'), strollButton = element<HTMLButtonElement>('stroll');
@@ -22,7 +22,7 @@ async function start(): Promise<void> {
   await breathe();
 
   // the world: a small document, its drawing and what is solid in it
-  const doc = createValley(Number(new URLSearchParams(location.search).get('seed')) || 7), resolved = resolveScene(doc);
+  const query = new URLSearchParams(location.search), doc = createValley(Number(query.get('seed')) || 7, query.get('terreno') === 'montanhas'), resolved = resolveScene(doc);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }), scene = new THREE.Scene();
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   // seen from the ground most models are far away: simplify them sooner, buildings included
@@ -58,6 +58,15 @@ async function start(): Promise<void> {
   strollButton.onclick = () => { setStroll(!strolling); strollButton.blur(); };
   element('wave').onclick = (e) => { setStroll(false); wavePending = true; (e.currentTarget as HTMLElement).blur(); };
 
+  // each click goes to the next cave
+  const mouths = caveMouths(doc), caveButton = element<HTMLButtonElement>('cave');
+  let nextCave = 0;
+  caveButton.hidden = !mouths.length;
+  caveButton.onclick = () => {
+    const m = mouths[nextCave++ % mouths.length]!;
+    setStroll(false); player.placeAt(m.x, m.z, m.heading); follower.yaw = m.heading; caveButton.blur();
+  };
+
   const resize = (): void => { renderer.setSize(innerWidth, innerHeight, false); follower.resize(innerWidth, innerHeight); };
   addEventListener('resize', resize); resize();
 
@@ -92,7 +101,7 @@ async function start(): Promise<void> {
   renderer.setAnimationLoop((now) => { frame(Math.min(0.05, Math.max(0, now - last) / 1000), now / 1000); last = now; });
   loading.remove();
   // handle for tests and curious people
-  Object.assign(window, { example: { player, girl, view, renderer, follower, terrain, solids, air, frame } });
+  Object.assign(window, { example: { player, girl, view, renderer, follower, terrain, solids, air, frame, mouths } });
 }
 start().catch((error: unknown) => {
   console.error(error);

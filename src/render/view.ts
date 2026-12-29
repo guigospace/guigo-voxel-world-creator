@@ -1,3 +1,4 @@
+import type { Lamp } from './atmosphere.js';
 import { Group, Vector3, type Box3, type Camera, type Mesh, type Raycaster } from 'three';
 import { resolveScene, type ResolvedModel, type ResolvedScene } from '../scene/index.js';
 import { applyTransform } from '../core/math.js';
@@ -62,7 +63,7 @@ export class WorldView {
   private placed = new Map<string, Placed>();
   private readonly hidden = new Set<string>();
   private effects: Effects | null = null;
-  private lamps: Vector3[] | null = null;
+  private lamps: Lamp[] | null = null;
   private backdrop: Group | null = null;
   private backdropSpec = '';
   private scene: ResolvedScene = { models: [], terrain: null, warnings: [] };
@@ -131,10 +132,10 @@ export class WorldView {
     return any;
   }
   /** Where the visible lamps, candles and fires are, in world metres. The list is kept until the models change. */
-  lights(): readonly Vector3[] {
+  lights(): readonly Lamp[] {
     if (this.lamps) return this.lamps;
     this.lamps = []; this.group.updateWorldMatrix(true, false);
-    for (const p of this.placed.values()) if (p.visible) for (const a of p.geometry.anchors) if (a.kind === 'light') this.lamps.push(new Vector3(...applyTransform(p.model.transform, a.position)).applyMatrix4(this.group.matrixWorld));
+    for (const p of this.placed.values()) if (p.visible) for (const a of p.geometry.anchors) if (a.kind === 'light') this.lamps.push(Object.assign(new Vector3(...applyTransform(p.model.transform, a.position)).applyMatrix4(this.group.matrixWorld), a.color ? { color: a.color } : {}));
     return this.lamps;
   }
   /** Paths of the drawn models. */

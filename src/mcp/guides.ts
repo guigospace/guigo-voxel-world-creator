@@ -29,6 +29,8 @@ Edits run in order (metres). area = { "shape":"circle","x","z","radius" } | { "s
 - { "type":"flatten", "area", "height"?, "falloff": metres | "auto" (no cliffs), "keep"?: 0-1 share of the relief to keep }   { "type":"raise", "area", "amount", "falloff" } (negative digs)
 - { "type":"paint", "area", "texture" }   { "type":"path", "points":[[x,z],...], "width":3, "texture":"dirt_path", "smooth":true }
 - { "type":"river", "points", "width", "depth" }   { "type":"tunnel", "points":[[x,y,z],...], "radius" } (cave through the ground)
+- { "type":"cave", "points":[[x,y,z],...] on the floor, "radius":[...], "height":[...], "seed", "roughness":0-1 } (natural galleries and halls; the asset mountain-cave plans them by itself: put it with snap at the foot of a slope, hill at -Z)
+  Generated worlds dig caves into their hillsides: generate.caves = how many, 0 = none; terrain "mountains" has the most room.
 - { "type":"hollow", "area", "floor":y, "ceiling":y } (cellar or room under the ground; the surface above stays)
 Composers bring their own flattening and roads; nodes with snap follow the final ground. fence and hedge bend with slopes; small props of composers move a little to where the ground does not hide them.
 Meadows: asset grass-field (tall or short dense grass, follows the ground, leaves roads and buildings free); the wilderness composer adds them by itself, param "meadows" 0-3.

@@ -12,6 +12,7 @@ class Group {
 const shift = (e: TerrainEdit, x: number, z: number): TerrainEdit => {
   const p2 = (p: Vec2): Vec2 => [round(p[0] - x), round(p[1] - z)];
   if (e.type === 'path' || e.type === 'river') return { ...e, points: e.points.map(p2) };
+  if (e.type === 'cave') return { ...e, points: e.points.map((p) => [p[0] - x, p[1], p[2] - z]), origin: { ...e.origin, x: (e.origin?.x ?? 0) - x, z: (e.origin?.z ?? 0) - z } };
   if (e.type === 'tunnel') return { ...e, points: e.points.map((p) => [p[0] - x, p[1], p[2] - z]) };
   if (e.type === 'pads') return { ...e, pads: e.pads.map((p) => ({ ...p, x: round(p.x - x), z: round(p.z - z) })) };
   return { ...e, area: e.area.shape === 'polygon' ? { ...e.area, points: e.area.points.map(p2) } : { ...e.area, x: round(e.area.x - x), z: round(e.area.z - z) } };

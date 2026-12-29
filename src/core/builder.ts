@@ -46,8 +46,8 @@ export class BlueprintBuilder {
   /** Erases a box. */
   carve(from: Vec3, to: Vec3, extra: Extra<BoxOp> = {}): this { return this.op({ op: 'box', from, to, mode: 'carve', ...extra }); }
   /** Position in voxels. */
-  anchor(name: string, kind: string, position: Vec3, facing?: number): this {
-    const a: Anchor = { name, kind, position, ...(facing === undefined ? {} : { facing }) };
+  anchor(name: string, kind: string, position: Vec3, facing?: number, color?: string): this {
+    const a: Anchor = { name, kind, position, ...(facing === undefined ? {} : { facing }), ...(color === undefined ? {} : { color }) };
     (this.blueprint.anchors ??= []).push(a);
     return this;
   }

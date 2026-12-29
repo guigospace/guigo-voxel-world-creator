@@ -66,6 +66,8 @@ const floor = Math.max(terrain.floorBelow(x, y + 0.45, z), solids.support(x, z, 
 ```
 `floorBelow` and `ceilingAbove` of the terrain know caves and buried dungeons; `height` is always the surface. Dungeons: 1.3 m free under a portcullis, so the character must crouch (use a lower `head`); doors with the tag `closed` are solid until `remove(path)`. In `createAtmosphere` pass `underground: (x, y, z) => isUnderground(terrain, x, y, z)`: no sun or rain below and the torches shine.
 
+Worlds have walkable caves (`caves` option, nodes `mountain-cave`); lamps carry a `color`, so crystals and mushrooms light them in blue or red.
+
 Also `ceiling` (jumps), `contains` (camera), `remove(path)` (a felled tree, an opened door). Loading bar: iterate `new CollisionWorld().add(scene.models)`. Prefer this to the boxes of `sceneData`, which are for physics engines.
 
 ## Gameplay data

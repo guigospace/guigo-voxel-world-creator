@@ -32,7 +32,7 @@ export const rockPool = defineModel({
       facetedRock(b, rng, { x: dec(p0[0] + (p1[0] - p0[0]) * t), z: dec(p0[1] + (p1[1] - p0[1]) * t), rx: r, rz: r, height: rng.range(2, 4.4), tex: L.rim, sides: 6, chip: 0.3 });
     }
     b.part('liquid').extrude('y', outline(Math.min(3, R * 0.25)), 1, 2, L.surface, { mode: 'fill', ...(L.glow ? { glow: true } : {}) });
-    if (L.glow || p.liquid === 'lava') b.anchor('glow', 'light', [0, 3, 0]);
+    if (L.glow || p.liquid === 'lava') b.anchor('glow', 'light', [0, 8, 0], undefined, L.glow && p.liquid !== 'lava' ? '#7FF0E0' : '#FF7A3C');
     b.anchor('draw-water', 'interact', [0, 0, Math.round(R)], 180);
     return b.done();
   },

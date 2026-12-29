@@ -61,6 +61,7 @@ export const mushroom = defineModel({
       draw(b, p.style, int(x), int(z), Math.max(3, h * k * rng.range(0.85, 1.2)), r, rng);
     }
     b.op({ op: 'box', from: [-R - 2, -4, -R - 2], to: [R + 2, 0, R + 2], mode: 'carve' });
+    if (p.style === 'glowing') b.anchor('glow', 'light', [0, int(h * 1.1) + 2, 0], undefined, '#6FC3FF');
     if (p.height > 1.5) b.anchor('shade', 'interact', [0, 0, int(h * 0.12) + 5], 180);
     return b.done();
   },

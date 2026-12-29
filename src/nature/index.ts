@@ -12,5 +12,6 @@ export { rockPool } from './rocks/pool.js';
 export { caveEntrance } from './caves/entrance.js';
 export { caveChamber, FLOOR_HEIGHT, PASSAGE } from './caves/chamber.js';
 export { cave } from './caves/cave.js';
+export { mountainCave } from './caves/mountain-cave.js';
 export { grove } from './groves/grove.js';
 export { GROVE_SPECIES, type GroveMix } from './groves/palettes.js';

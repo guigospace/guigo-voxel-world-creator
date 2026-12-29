@@ -3,10 +3,10 @@ import type { Blueprint, Vec3 } from '../core/types.js';
 import type { ResolvedModel } from '../scene/index.js';
 
 /** Anchor of a model in metres. `facing` in degrees, 0 = +Z. */
-export interface AnchorPoint { name: string; kind: string; position: Vec3; facing: number }
+export interface AnchorPoint { name: string; kind: string; position: Vec3; facing: number; /** Colour of a light, when it is not fire. */ color?: string }
 
 /** Anchors relative to the pivot of the model. */
-export const localAnchors = (blueprint: Blueprint): AnchorPoint[] => (blueprint.anchors ?? []).map((a) => ({
+export const localAnchors = (blueprint: Blueprint): AnchorPoint[] => (blueprint.anchors ?? []).map((a) => ({ ...(a.color === undefined ? {} : { color: a.color }),
   name: a.name, kind: a.kind, facing: a.facing ?? 0, position: a.position.map((v) => v * blueprint.voxelSize) as Vec3,
 }));
 /** Anchors in world space. */

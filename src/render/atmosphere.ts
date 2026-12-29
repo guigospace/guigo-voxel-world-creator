@@ -6,6 +6,8 @@ import { Lightning } from './lightning.js';
 import { SkyDome } from './sky-dome.js';
 import { CoverMap, surface } from './surface.js';
 
+/** Place of a light, with its colour when it is not fire. */
+export type Lamp = Vector3 & { color?: string };
 export interface AtmosphereOptions extends WeatherSpec {
   /** Turns shadows on and renews them every `shadowEvery` frames. Without it, shadows are yours to manage. */
   renderer?: WebGLRenderer;
@@ -18,7 +20,7 @@ export interface AtmosphereOptions extends WeatherSpec {
   /** True when `target` is in a room under the ground (cave, cellar, dungeon): no sun, dim light and the nearest torches shine. */
   underground?: (x: number, y: number, z: number) => boolean;
   /** Places that shine at night, for example `() => view.lights()`. The nearest ones get a real light. */
-  lamps?: () => readonly Vector3[];
+  lamps?: () => readonly Lamp[];
   /** Real lights for them (default 3; 0 = none). */
   lampCount?: number;
   /** Lightning struck at this distance in metres: play the thunder `distance / 340` seconds later. */
@@ -130,7 +132,7 @@ export class Atmosphere {
     surface.uDryBelow.value = below ? at0.y + 7 : -1e4;
     const light = this.paint(at0);
     this.falling.update(dt, eye, look, look.wind, light);
-    this.shine(dt, eye, at0.y);
+    this.shine(dt, this.buried > 0.5 ? at0 : eye, at0.y);
     if (options.renderer && this.frame++ % Math.max(1, options.shadowEvery ?? 2) === 0) options.renderer.shadowMap.needsUpdate = true;
   }
   dispose(): void {
@@ -164,22 +166,23 @@ export class Atmosphere {
     // the light fades out while sun and moon change places
     sun.intensity = (high >= 0 ? 2.4 * smooth(0, 0.3, high) : 0.6 * smooth(0, 0.3, -high)) * look.sun * (1 - this.buried) + flash * 1.6 * (1 - this.buried);
     ambient.color.copy(WHITE).lerp(u.uTop.value, 0.12 + night * 0.45).lerp(dust, look.dust * 0.5); ambient.groundColor.copy(EARTH).lerp(NIGHT_EARTH, night);
-    ambient.intensity = ((0.75 + 1.35 * day) * look.ambient + flash * 1.8) * (1 - this.buried) + 0.95 * this.buried;
+    ambient.intensity = ((0.75 + 1.35 * day) * look.ambient + flash * 1.8) * (1 - this.buried) + 1.35 * this.buried;
     const reach = sun.shadow.camera.right, step = reach / 16, snap = (v: number): number => Math.round(v / step) * step;
     sun.target.position.set(snap(target.x), snap(target.y), snap(target.z)); sun.position.copy(sun.target.position).addScaledVector(d, Math.max(90, reach * 2.5));
     return light;
   }
   /** Moves the few real lights to the nearest lamps. */
-  private shine(dt: number, eye: Vector3, floor: number): void {
+  private shine(dt: number, eye: { x: number; y: number; z: number }, floor: number): void {
     if (!this.lamps.length || !this.options.lamps) return;
-    const inside = this.buried > 0.5, wanted = 9 * smooth(0.25, 0.85, Math.max(this.darkness, this.buried, 0.75 * smooth(0.75, 0.45, this.look.ambient)));
+    const inside = this.buried > 0.5, wanted = (9 + 9 * this.buried) * smooth(0.25, 0.85, Math.max(this.darkness, this.buried, 0.75 * smooth(0.75, 0.45, this.look.ambient)));
     if ((this.lampClock -= dt) <= 0) {
       this.lampClock = 0.4;
       const near = wanted > 0 ? this.options.lamps().map((p) => ({ p, d: p.distanceToSquared(eye) })).filter((l) => l.d < 900 && (inside ? Math.abs(l.p.y - floor) < 4 : l.p.y > floor - 1.5 || l.d > 400)).sort((a, b) => a.d - b.d).slice(0, this.lamps.length).map((l) => l.p) : [];
       const free = this.lamps.filter((l) => { const i = near.findIndex((p) => p.distanceToSquared(l.position) < 0.01); if (i < 0) { l.userData.goal = 0; return true; } near.splice(i, 1); l.userData.goal = 1; return false; });
       // a light leaves one lamp dark before it goes to the next
-      for (const l of free) if (l.intensity < 0.3 && near.length) { l.position.copy(near.shift()!); l.userData.goal = 1; }
+      for (const l of free) if (l.intensity < 0.3 && near.length) { const p = near.shift()!; l.position.copy(p); l.color.set(p.color ?? '#ffb765'); l.userData.goal = 1; }
     }
+    for (const l of this.lamps) l.distance = 11 + 6 * this.buried;
     for (const l of this.lamps) l.intensity += (wanted * (l.userData.goal as number ?? 0) - l.intensity) * (1 - Math.exp(-dt * 7));
   }
 }

@@ -5,6 +5,7 @@ import { dec, int, ring, shaded } from '../shape.js';
 import { facetedRock, prism } from './facet.js';
 
 const CRYSTAL = { blue: 'gem_blue', purple: 'gem_purple', green: 'gem_green', pink: 'gem_pink', amber: 'gem_amber', red: 'gem_red' } as const;
+const GLOW = { blue: '#6FA8FF', purple: '#B57BFF', green: '#6BF0A0', pink: '#FF8FD0', amber: '#FFC45E', red: '#FF6A55' } as const;
 export const CRYSTAL_COLORS = ['blue', 'purple', 'green', 'pink', 'amber', 'red'] as const;
 
 /** Group of tilted prisms opening like a fan around the tallest one. */
@@ -33,7 +34,7 @@ export const crystalCluster = defineModel({
     const b = new BlueprintBuilder(p.height < 1.6 ? 0.05 : p.height < 4 ? 0.1 : 0.2, 'Crystal cluster'), h = Math.max(4, b.v(p.height)), reach = h * 0.57;
     if (p.base) facetedRock(b.part('base'), rng, { x: 0, z: 0, rx: reach * 0.72, rz: reach * 0.66, height: Math.max(2, h * 0.13), bulge: 2, tex: 'dark_stone' });
     spikes(b.part('crystals'), rng, h, reach, p.count, Math.max(1.2, h * 0.095), CRYSTAL[p.color]);
-    b.anchor('glow', 'light', [0, int(h * 0.6), 0]);
+    b.anchor('glow', 'light', [0, int(h * 0.6), 0], undefined, GLOW[p.color]);
     return b.done();
   },
 });

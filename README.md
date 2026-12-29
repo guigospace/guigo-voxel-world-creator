@@ -72,6 +72,12 @@ view.update(camera, tempo);
 O que se mexe já vem animado (fogo, fumaça, bandeiras, moinhos, barcos, fontes) e as janelas são transparentes.
 Para a personagem andar, entrar nas casas e passar entre as folhas, use `createCollisionWorld(resolveScene(doc).models)`.
 
+### Cavernas nas montanhas
+
+`generateWorld` escava cavernas nas encostas: uma boca entre rochas, galerias que serpenteiam, salões, ramificações sem saída, estalactites,
+cogumelos ou cristais que iluminam e um lago. O tema segue o bioma (gelo na neve, lava no vulcão, arenito no deserto). Use `caves: 3` para pedir
+uma quantidade e `caves: 0` para nenhuma; `terrain: 'mountains'` tem mais espaço. Para pôr uma à mão, use a peça `mountain-cave` ao pé de uma encosta.
+
 ### Clima, dia e noite
 
 Céu com nuvens em blocos, sol, lua, estrelas, neblina e sete climas: `normal`, `sunny` (sol forte), `cloudy` (nublado), `rain` (chuva),
@@ -121,7 +127,7 @@ Colisão, caminhos, cliques e mapa de campanha: [integração com jogos](skills/
 
 `examples/walking-girl.html` abre com dois cliques: a Mel, feita com o
 [guigo-voxel-character-creator](https://github.com/guigospace/guigo-voxel-character-creator), passeia por um vale gerado com vila,
-rio e pontes. O mouse gira a câmera (um clique prende o cursor, Esc solta). Teclas: W A S D anda, Shift corre, Espaço pula, C agacha (é assim que ela passa sob as grades), E acena e P liga o passeio automático. Os botões no alto (teclas 1 a 7) chamam cada clima, e N troca dia e noite. Na água funda ela nada.
+rio e pontes. O mouse gira a câmera (um clique prende o cursor, Esc solta). Teclas: W A S D anda, Shift corre, Espaço pula, C agacha (é assim que ela passa sob as grades), E acena e P liga o passeio automático. Os botões no alto (teclas 1 a 7) chamam cada clima, e N troca dia e noite. **Caverna** leva até a entrada de uma caverna, e `?terreno=montanhas&seed=4` no endereço abre uma serra. Na água funda ela nada.
 
 O código está em [examples/walking-girl/src](examples/walking-girl/src) e pode servir de base para um jogo:
 

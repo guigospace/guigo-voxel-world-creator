@@ -79,8 +79,8 @@ export function buildTerrainChunk(terrain: TerrainSampler, cx: number, cz: numbe
         const i = (k % W) - 1, j = Math.floor(k / W) - 1, p = list[layer];
         if (!p || i < 0 || j < 0 || i >= nx || j >= nz) continue;
         any = true;
-        const y = sign > 0 ? p.from : p.to, v = sign > 0 ? y - 1 : y;
-        cell(i, j, y, paint(p.texture >= 0 ? g.textures[p.texture]! : cliffTexture(biomeAt(k), '', 99, v, x0 + i, z0 + j, s), x0 + i, v, z0 + j));
+        const y = sign > 0 ? p.from : p.to, v = sign > 0 ? y - 1 : y, rock = sign > 0 ? (p.floor ?? p.texture) : p.texture;
+        cell(i, j, y, paint(rock >= 0 ? (sign > 0 ? flat : g.textures)[rock]! : cliffTexture(biomeAt(k), '', 99, v, x0 + i, z0 + j, s), x0 + i, v, z0 + j));
       }
       flush(quads, sign);
     }

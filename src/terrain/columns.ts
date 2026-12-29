@@ -56,7 +56,7 @@ export class ColumnGrid {
     if (!(this.voxelSize > 0)) throw new Error('terrain.voxelSize must be greater than 0');
     this.base = baseOf(spec);
     this.patches = new LandNoise((spec.seed | 0) + 4021);
-    this.tunnels = new TunnelSet((spec.edits ?? []).filter((e) => e.type === 'tunnel' || e.type === 'hollow'), this.voxelSize, (r) => this.texture(r));
+    this.tunnels = new TunnelSet((spec.edits ?? []).filter((e) => e.type === 'tunnel' || e.type === 'hollow' || e.type === 'cave'), this.voxelSize, (r) => this.texture(r));
   }
   texture(ref: TextureRef): number {
     const key = typeof ref === 'string' ? ref : JSON.stringify(ref);
@@ -177,7 +177,7 @@ export class ColumnGrid {
         for (const span of this.tunnels.spans(x, z)) {
           if (span.from >= top) continue;
           // the tunnel meets the surface (a crust one voxel thick falls too)
-          if (span.to >= top - 1) { top = span.from; if (out.water[n] !== DRY && out.water[n]! <= top) out.water[n] = DRY; if (span.texture >= 0) tex = span.texture; else tex = this.texture(biomeOf(id).soil); } else spans.push(span);
+          if (span.to >= top - 1) { top = span.from; if (out.water[n] !== DRY && out.water[n]! <= top) out.water[n] = DRY; if ((span.floor ?? span.texture) >= 0) tex = span.floor ?? span.texture; else tex = this.texture(biomeOf(id).soil); } else spans.push(span);
         }
         if (spans.length) (out.spans ??= new Map()).set(n, spans);
       }

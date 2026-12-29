@@ -121,7 +121,7 @@ export interface BlueprintPart {
 }
 
 /** Useful point of a model, in voxels: door, seat, bed, light, spawn, interact... `facing` in degrees (0 = +Z). */
-export interface Anchor { name: string; kind: string; position: Vec3; facing?: number }
+export interface Anchor { name: string; kind: string; position: Vec3; facing?: number; /** Colour of a `light`, `#RRGGBB`. Default warm fire. */ color?: string }
 
 /** Editable voxel model. Voxel (0,0,0) occupies [0, voxelSize] on each axis; the pivot is the origin. */
 export interface Blueprint {
@@ -169,6 +169,11 @@ export type TerrainEdit =
   | { type: 'river'; points: Vec2[]; width: number; depth?: number }
   /** Hollow tunnel through the ground (cave). Points are [x, y, z] in scene metres. */
   | { type: 'tunnel'; points: Vec3[]; radius: number; texture?: TextureRef }
+  /**
+   * Natural cave: galleries with uneven walls, floor and ceiling. Points are [x, y, z] on the FLOOR in scene metres; `radius` (half width)
+   * and `height` are one number or one per point, so a gallery opens into halls. Edits with the same `seed` and `origin` join into one cave.
+   */
+  | { type: 'cave'; points: Vec3[]; radius: number | number[]; height: number | number[]; seed?: number; /** 0 = smooth, 1 = very rough. Default 0.5. */ roughness?: number; origin?: { x: number; z: number; rotation?: number; scale?: number }; texture?: TextureRef; floor?: TextureRef }
   /** Room under the ground (cellar, dungeon) between two heights in scene metres. The surface above stays as it is. */
   | { type: 'hollow'; area: Shape2D; floor: number; ceiling: number; texture?: TextureRef };
 

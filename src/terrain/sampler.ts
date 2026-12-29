@@ -37,6 +37,8 @@ export interface Terrain extends TerrainSampler {
  *   only goes down; near the sea level it joins it. A closed line makes a moat with one level. Works on dry presets too.
  * - `tunnel` carves a horseshoe-shaped cave around the line: floor at `y - radius`, ceiling at `y + radius`. It opens to the air where it
  *   meets the surface, so start it outside the hillside. Tunnels are carved last, whatever their position in the list.
+ * - `cave` is a natural cave: `points` run along the floor and each has its own half width and height, so galleries open into halls. Walls,
+ *   floor and ceiling are uneven. The composer `mountain-cave` finds a route by itself.
  * - `hollow` is a flat room between the heights `floor` and `ceiling`, for cellars and dungeons; the ground above does not change.
  *
  * @example createTerrain({ preset: 'hills', seed: 7, size: [256, 256], params: { relief: 1.4 }, edits: [

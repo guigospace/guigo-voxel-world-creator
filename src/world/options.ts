@@ -31,6 +31,8 @@ export interface GenerateWorldOptions {
   pois?: number | PlaceInput[];
   /** Number of natural rivers. Omit to keep the default of the terrain preset. */
   rivers?: number;
+  /** Natural caves dug into the hillsides: how many at most, or `{ count, params }` with params of `mountain-cave`. Omit to have some wherever the hills are high enough (none when `pois` is 0 or empty). */
+  caves?: number | { count?: number; params?: Record<string, JsonValue> };
   /** `false` = no roads. `toEdge` = roads leaving the map (default 1). `loops` = extra connections besides the shortest network. */
   roads?: boolean | { width?: number; texture?: TextureRef; toEdge?: number; loops?: number };
   /** Vegetation: density multiplier (0 or `false` = none) or params of the `wilderness` composer. Default 1. */
@@ -47,6 +49,7 @@ export interface NormalizedOptions {
   settlements: PlaceRequest[];
   pois: PlaceRequest[] | number;
   rivers: number | null;
+  caves: { count: number; params: Record<string, JsonValue>; asked: boolean };
   roads: { width: number; texture: TextureRef; toEdge: number; loops: number } | null;
   nature: Record<string, JsonValue> | null;
   backdrop: BackdropSpec | null;
@@ -67,6 +70,7 @@ export function normalizeOptions(o: GenerateWorldOptions = {}): NormalizedOption
     terrain: { preset: t.preset ?? 'hills', params: { ...(t.params ?? {}) }, ...(t.voxelSize ? { voxelSize: t.voxelSize } : {}), edits: t.edits ?? [] },
     settlements, pois: o.pois === undefined ? Math.min(12, Math.round(area / 22_000)) : Array.isArray(o.pois) ? toList(o.pois) : Math.max(0, Math.min(200, Math.floor(o.pois))),
     rivers: o.rivers === undefined ? null : Math.max(0, Math.floor(o.rivers)),
+    caves: cavesOf(o.caves, o.pois === 0 || (Array.isArray(o.pois) && !o.pois.length) ? 0 : area),
     roads: o.roads === false ? null : { width: Math.min(12, positive(r.width, 4)), texture: r.texture ?? 'dirt_path', toEdge: Math.max(0, Math.floor(r.toEdge ?? 1)), loops: Math.max(0, Math.floor(r.loops ?? 1)) },
     nature: o.nature === false || o.nature === 0 ? null : typeof o.nature === 'object' ? o.nature : { density: typeof o.nature === 'number' ? Math.min(2.5, Math.max(0, o.nature)) : 1 },
     backdrop: o.backdrop === false ? null : typeof o.backdrop === 'object' && o.backdrop ? { ...o.backdrop } : {},
@@ -74,5 +78,9 @@ export function normalizeOptions(o: GenerateWorldOptions = {}): NormalizedOption
   };
 }
 const checked = (w: WeatherSpec): WeatherSpec => { normalizeWeather(w); return w; };
+function cavesOf(v: GenerateWorldOptions['caves'], area: number): NormalizedOptions['caves'] {
+  const asked = typeof v === 'number' ? v : v?.count;
+  return { count: asked === undefined ? (area ? 1 : 0) * Math.min(4, Math.max(1, Math.round(area / 30_000))) : Math.min(20, Math.max(0, Math.floor(asked))), params: typeof v === 'object' ? { ...(v.params ?? {}) } : {}, asked: asked !== undefined };
+}
 const RANK = ['city', 'fortress', 'harbor', 'town', 'village'];
 const rank = (id: string): number => { const i = RANK.indexOf(id); return i < 0 ? RANK.length : i; };

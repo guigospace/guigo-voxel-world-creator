@@ -4,8 +4,14 @@ import { generateWorld, type WorldDocument } from 'guigo-voxel-world-creator';
 export type Point = readonly [x: number, z: number];
 
 // ground voxels of 0.25 m (the default is 0.5): gentle steps for somebody small
-export const createValley = (seed: number): WorldDocument =>
-  generateWorld({ name: 'Vale', seed, size: 176, terrain: { preset: 'hills', voxelSize: 0.25 }, rivers: 1, settlements: { village: 1 }, pois: 3 });
+export const createValley = (seed: number, mountains = false): WorldDocument =>
+  generateWorld({ name: mountains ? 'Serra' : 'Vale', seed, size: 176, terrain: { preset: mountains ? 'mountains' : 'hills', voxelSize: 0.25 }, rivers: 1, settlements: { village: 1 }, pois: 3 });
+
+/** In front of every natural cave, looking in. */
+export const caveMouths = (doc: WorldDocument): { x: number; z: number; heading: number }[] => doc.nodes.filter((n) => n.asset === 'mountain-cave').map((n) => {
+  const turn = ((n.rotation ?? 0) * Math.PI) / 180;
+  return { x: n.position[0] + Math.sin(turn) * 6, z: n.position[2] + Math.cos(turn) * 6, heading: turn + Math.PI };
+});
 
 /** Longest road of the world: a good place to start and to stroll along. */
 export function longestRoad(doc: WorldDocument): Point[] {

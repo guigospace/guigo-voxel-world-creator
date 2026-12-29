@@ -35,6 +35,10 @@ export function transformTerrainEdit(t: Transform, e: TerrainEdit): TerrainEdit 
     case 'raise': case 'paint': return { ...e, area: transformShape(t, e.area) };
     case 'hollow': return { ...e, area: transformShape(t, e.area), floor: e.floor * t.scale + t.position[1], ceiling: e.ceiling * t.scale + t.position[1] };
     case 'path': case 'river': return { ...e, points: e.points.map(p2), width: e.width * t.scale };
+    case 'cave': {
+      const o = e.origin ?? { x: 0, z: 0 }, [x, z] = p2([o.x, o.z]), size = (v: number | number[]): number | number[] => (typeof v === 'number' ? v * t.scale : v.map((n) => n * t.scale));
+      return { ...e, points: e.points.map((p) => applyTransform(t, p)), radius: size(e.radius), height: size(e.height), origin: { x, z, rotation: (o.rotation ?? 0) + t.rotation, scale: (o.scale ?? 1) * t.scale } };
+    }
     case 'tunnel': return { ...e, points: e.points.map((p) => applyTransform(t, p)), radius: e.radius * t.scale };
   }
 }

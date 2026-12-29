@@ -4,7 +4,7 @@ export { createAssetObject, createBlueprintObject, type ObjectOptions } from './
 export { createWaterMaterial, type WaterMaterial } from './water.js';
 export { GeometryStore, type ModelGeometry } from './geometry-store.js';
 export { createBackdrop, disposeBackdrop, type BackdropOptions } from './backdrop.js';
-export { Atmosphere, createAtmosphere, type AtmosphereOptions } from './atmosphere.js';
+export { Atmosphere, createAtmosphere, type AtmosphereOptions, type Lamp } from './atmosphere.js';
 export { withDrySurfaces } from './surface.js';
 export { setMotionTime } from './motion.js';
 export type { LODOptions } from './lod.js';

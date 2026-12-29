@@ -1,8 +1,9 @@
 import { footprintOf, getGenerator, hasGenerator, resolveGeneratorParams } from '../core/registry.js';
-import { roundedArea } from '../core/math.js';
+import { rotate2, roundedArea } from '../core/math.js';
 import { Rng } from '../core/rng.js';
 import type { Footprint, JsonValue, SceneNode, TerrainEdit, TerrainSpec, Vec2, WorldDocument } from '../core/types.js';
 import { createTerrain, listTerrainPresets, type Terrain } from '../terrain/index.js';
+import { findCaves } from './caves.js';
 import { placeName } from './names.js';
 import { NavGrid } from './nav-grid.js';
 import { normalizeOptions, type GenerateWorldOptions, type NormalizedOptions, type PlaceRequest } from './options.js';
@@ -127,17 +128,23 @@ export function generateWorld(options: GenerateWorldOptions = {}): WorldDocument
 
   const nodes: SceneNode[] = plan.sites.map((s) => ({ id: s.id, ...(s.name ? { name: s.name } : {}), asset: s.asset, params: s.params, position: [s.x, 0, s.z], rotation: s.rotation, snap: true, tags: [s.settlement ? 'settlement' : 'poi'] }));
   nodes.push(...roads.bridges);
-  if (o.nature) nodes.push(wildernessNode(o, plan, roads));
+  // the caves come last: they need the final ground, and roads and buildings stay out of their mouths
+  const caves = o.caves.count ? findCaves(new NavGrid(createTerrain({ ...spec, edits: [...edits, ...roads.edits] }), ...o.size), plan.sites, roads.lines, o.caves.count, o.caves.params, plan.rng.fork('caves')) : [];
+  if (o.caves.asked && caves.length < o.caves.count) warnings.push(`${caves.length} of ${o.caves.count} caves placed: not enough steep hillsides (use the terrain "mountains" or a larger map)`);
+  nodes.push(...caves);
+  if (o.nature) nodes.push(wildernessNode(o, plan, roads, caves));
   return {
     format: 'guigo-voxel-world', version: 1, name: o.name, seed: o.seed, terrain: { ...spec, edits: [...edits, ...roads.edits] }, nodes, ...(o.backdrop ? { backdrop: o.backdrop } : {}), ...(o.weather ? { weather: o.weather } : {}),
     meta: { generator: { options: JSON.parse(JSON.stringify(options)) as JsonValue, warnings: [...warnings, ...plan.warnings, ...roads.warnings] } },
   };
 }
 
-function wildernessNode(o: NormalizedOptions, plan: WorldPlanner, roads: RoadPlan): SceneNode {
+function wildernessNode(o: NormalizedOptions, plan: WorldPlanner, roads: RoadPlan, caves: readonly SceneNode[]): SceneNode {
   const [w, d] = o.size, round = (v: number): number => Math.round(v * 10) / 10;
   const avoid: JsonValue[] = [
     ...plan.sites.map((s) => ({ x: s.x, z: s.z, width: s.width + 3, depth: s.depth + 3, rotation: s.rotation })),
+    // the mouth and the cut that leads to it
+    ...caves.map((n) => { const [x, z] = rotate2(0, -2, n.rotation ?? 0); return { x: round(n.position[0] + x), z: round(n.position[2] + z), width: 9, depth: 15, rotation: n.rotation ?? 0 }; }),
     ...roads.lines.map((l) => ({ points: l.points.filter((_: Vec2, i: number) => i % 2 === 0 || i === l.points.length - 1), width: round(l.width + 1.6) })),
   ];
   return { id: 'wilderness', asset: 'wilderness', position: [0, 0, 0], params: { width: Math.min(2000, w - 2), depth: Math.min(2000, d - 2), limit: Math.round(Math.min(12_000, Math.max(200, (w * d) / 22))), seed: plan.rng.fork('nature').childSeed(), ...o.nature, avoid: [...avoid, ...(Array.isArray(o.nature?.avoid) ? o.nature.avoid : [])] } };
