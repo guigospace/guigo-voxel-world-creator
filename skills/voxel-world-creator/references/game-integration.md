@@ -62,8 +62,10 @@ import { createCollisionWorld, createTerrain, resolveScene } from 'guigo-voxel-w
 const scene = resolveScene(doc), terrain = createTerrain(scene.terrain!.spec), solids = createCollisionWorld(scene.models);
 // after moving, feet at y: STEP 0.45 climbs stairs and thresholds
 [x, z] = solids.pushOut(x, z, 0.26, y + 0.45, y + 1.6);
-const floor = Math.max(terrain.height(x, z), solids.support(x, z, 0.16, y + 0.45));
+const floor = Math.max(terrain.floorBelow(x, y + 0.45, z), solids.support(x, z, 0.16, y + 0.45));
 ```
+`floorBelow` and `ceilingAbove` of the terrain know caves and buried dungeons; `height` is always the surface. Dungeons: 1.3 m free under a portcullis, so the character must crouch (use a lower `head`); doors with the tag `closed` are solid until `remove(path)`. In `createAtmosphere` pass `underground: (x, y, z) => isUnderground(terrain, x, y, z)`: no sun or rain below and the torches shine.
+
 Also `ceiling` (jumps), `contains` (camera), `remove(path)` (a felled tree, an opened door). Loading bar: iterate `new CollisionWorld().add(scene.models)`. Prefer this to the boxes of `sceneData`, which are for physics engines.
 
 ## Gameplay data

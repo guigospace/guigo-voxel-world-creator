@@ -168,7 +168,9 @@ export type TerrainEdit =
   /** Digs a river bed below the water level. */
   | { type: 'river'; points: Vec2[]; width: number; depth?: number }
   /** Hollow tunnel through the ground (cave). Points are [x, y, z] in scene metres. */
-  | { type: 'tunnel'; points: Vec3[]; radius: number; texture?: TextureRef };
+  | { type: 'tunnel'; points: Vec3[]; radius: number; texture?: TextureRef }
+  /** Room under the ground (cellar, dungeon) between two heights in scene metres. The surface above stays as it is. */
+  | { type: 'hollow'; area: Shape2D; floor: number; ceiling: number; texture?: TextureRef };
 
 /** Deterministic terrain: preset + seed + adjustments + ordered edits. The heights are never stored. */
 export interface TerrainSpec {

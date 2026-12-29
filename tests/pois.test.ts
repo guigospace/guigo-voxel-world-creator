@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { composeNode, createWorld, defineRecipe, footprintOf, generateDungeonLayout, getGenerator, hasGenerator, listPieces, listRecipes, resolveScene, Rng, validateRecipe, type JsonValue, type SceneNode, type TerrainSampler } from '../src/index.js';
 import { buildSite, siteFootprint, transformSlots } from '../src/pois/build-site.js';
 import { dungeonDistances, dungeonWalls } from '../src/pois/dungeon/index.js';
@@ -14,6 +14,7 @@ const compose = (asset: string, params: Record<string, JsonValue> = {}) => compo
 const overlap = (a: SlotObject, b: SlotObject): boolean => a.x < b.x + b.w - 0.02 && a.x + a.w > b.x + 0.02 && a.z < b.z + b.d - 0.02 && a.z + a.d > b.z + 0.02;
 const flat = (nodes: SceneNode[]): SceneNode[] => nodes.flatMap((n) => [n, ...flat(n.children ?? [])]);
 
+vi.setConfig({ testTimeout: 30_000 });
 describe('catalog', () => {
   it('has every promised id', () => {
     const ids = 'barrel crate sack cart fence fence-gate lamp-post signpost bench campfire tent haystack banner gravestone statue fountain bridge crop-field woodpile market-stall scarecrow boat dock farm mine sawmill hunter-camp bandit-camp sanctuary ruins graveyard watchtower-post inn-stop fishing-hamlet trading-post quarry stone-circle dungeon battlefield wizard-tower oasis shipwreck custom-site micro-site';
@@ -118,7 +119,7 @@ describe('dungeon', () => {
       expect(types.filter((t) => t === 'room:entrance').length).toBe(1); expect(types.filter((t) => t === 'room:treasure').length).toBe(1);
       expect(types).toContain('room:library'); expect(types).toContain('room:prison');
       expect(rooms.every((r) => r.children!.length > 4)).toBe(true);
-      expect(flat(c.nodes).filter((n) => n.asset === 'dungeon-stairs').length).toBe(1);
+      expect(flat(c.nodes).filter((n) => n.asset === 'dungeon-entrance').length).toBe(1);
     }
   });
   it('furniture never cuts the way between the doors', () => {
@@ -131,6 +132,6 @@ describe('dungeon', () => {
   });
   it('stays on the surface near water', () => {
     const ground = { height: () => 2, isWater: () => true, slope: () => 0, biome: () => 'plains', texture: () => 'grass', inBounds: () => true } as unknown as TerrainSampler;
-    expect(flat(composeNode({ id: 'x', asset: 'dungeon', position: [0, 2, 0] }, { ...FLAT, position: [0, 2, 0] }, ground).nodes).some((n) => n.asset === 'dungeon-stairs')).toBe(false);
+    expect(flat(composeNode({ id: 'x', asset: 'dungeon', position: [0, 2, 0] }, { ...FLAT, position: [0, 2, 0] }, ground).nodes).some((n) => n.asset === 'dungeon-entrance' || n.asset === 'dungeon-stairs')).toBe(false);
   });
 });

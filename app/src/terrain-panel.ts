@@ -7,7 +7,7 @@ import { checkbox, paramForm, seedField, selectField, slider } from './param-for
 import { textureButton } from './textures-ui.js';
 
 const TOOLS: [BrushTool, string, string][] = [['raise', 'Elevar', 'Cria morros'], ['lower', 'Rebaixar', 'Cava buracos e vales'], ['flatten', 'Aplainar', 'Nivela pela altura do primeiro clique'], ['paint', 'Pintar', 'Troca a textura do chão'], ['path', 'Estrada', 'Arraste para traçar uma estrada'], ['river', 'Rio', 'Arraste para cavar um rio']];
-const EDITS: Record<TerrainEdit['type'], string> = { raise: 'Relevo', flatten: 'Aplainado', paint: 'Pintura', path: 'Estrada', river: 'Rio', tunnel: 'Túnel', pads: 'Base dos edifícios' };
+const EDITS: Record<TerrainEdit['type'], string> = { raise: 'Relevo', flatten: 'Aplainado', paint: 'Pintura', path: 'Estrada', river: 'Rio', tunnel: 'Túnel', hollow: 'Sala subterrânea', pads: 'Base dos edifícios' };
 const PRESETS: Record<string, string> = { flat: 'Plano', plains: 'Planície', hills: 'Colinas', mountains: 'Montanhas', desert: 'Deserto', snowlands: 'Terras geladas', canyon: 'Cânion', swamp: 'Pântano', island: 'Ilha', archipelago: 'Arquipélago', coast: 'Litoral', volcano: 'Vulcão', mixed: 'Biomas variados' };
 export const presetOptions = (): [string, string][] => listTerrainPresets().map((p) => [p.id, PRESETS[p.id] ?? p.name]);
 

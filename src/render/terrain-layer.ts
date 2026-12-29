@@ -73,7 +73,7 @@ function chunkSignature(t: TerrainSampler, cx: number, cz: number, s: number): n
   }
   add(Math.round(t.spec.size[0] * 100)); add(Math.round(t.spec.size[1] * 100));
   // tunnels are not visible in the height, and the bottom depends on the deepest column of the map
-  const tunnels = (t.spec.edits ?? []).filter((e) => e.type === 'tunnel');
+  const tunnels = (t.spec.edits ?? []).filter((e) => e.type === 'tunnel' || e.type === 'hollow');
   if (tunnels.length) add(id(JSON.stringify(tunnels)));
   if (terrain.columns) add(terrain.columns.bottom);
   return h >>> 0;

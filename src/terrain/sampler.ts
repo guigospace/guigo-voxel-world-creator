@@ -13,6 +13,8 @@ export interface Terrain extends TerrainSampler {
   waterSurface(x: number, z: number): number | null;
   /** Floor under the point, looking down from height `y`: works inside tunnels. */
   floorBelow(x: number, y: number, z: number): number;
+  /** Underside of the ground over the point: the ceiling of a tunnel or cellar, or Infinity in the open. */
+  ceilingAbove(x: number, y: number, z: number): number;
   /** True when the point is inside the ground (not in the air nor in a tunnel). */
   isSolid(x: number, y: number, z: number): boolean;
   /** Finished columns, used by the mesher. */
@@ -35,6 +37,7 @@ export interface Terrain extends TerrainSampler {
  *   only goes down; near the sea level it joins it. A closed line makes a moat with one level. Works on dry presets too.
  * - `tunnel` carves a horseshoe-shaped cave around the line: floor at `y - radius`, ceiling at `y + radius`. It opens to the air where it
  *   meets the surface, so start it outside the hillside. Tunnels are carved last, whatever their position in the list.
+ * - `hollow` is a flat room between the heights `floor` and `ceiling`, for cellars and dungeons; the ground above does not change.
  *
  * @example createTerrain({ preset: 'hills', seed: 7, size: [256, 256], params: { relief: 1.4 }, edits: [
  *   { type: 'flatten', area: { shape: 'circle', x: 0, z: 0, radius: 20 }, falloff: 10 },
@@ -55,8 +58,14 @@ export function createTerrain(spec: TerrainSpec): Terrain {
     inBounds: (x, z) => Math.abs(x) <= spec.size[0] / 2 && Math.abs(z) <= spec.size[1] / 2,
     floorBelow(x, y, z) {
       const ix = col(x), iz = col(z), b = g.blockAt(ix, iz), k = g.index(ix, iz), top = b.top[k]!, v = Math.floor(y / s + 1e-6);
-      if (v < top) for (const span of (b.spans?.get(k) ?? []).slice().reverse()) if (v >= span.from) return span.from * s;
+      // a point in the crust over a tunnel is ground, not the tunnel
+      if (v < top) for (const span of b.spans?.get(k) ?? []) if (v >= span.from && v < span.to) return span.from * s;
       return top * s;
+    },
+    ceilingAbove(x, y, z) {
+      const ix = col(x), iz = col(z), b = g.blockAt(ix, iz), k = g.index(ix, iz), v = Math.floor(y / s + 1e-6);
+      if (v < b.top[k]!) for (const span of b.spans?.get(k) ?? []) if (v >= span.from && v < span.to) return span.to * s;
+      return Infinity;
     },
     isSolid(x, y, z) {
       const ix = col(x), iz = col(z), b = g.blockAt(ix, iz), k = g.index(ix, iz), v = Math.floor(y / s + 1e-6);
@@ -64,4 +73,7 @@ export function createTerrain(spec: TerrainSpec): Terrain {
     },
   };
 }
+/** True in a cave, a cellar or the bottom of a shaft: ground above, or walls of earth on nearly every side. For `underground` of the atmosphere. */
+export const isUnderground = (t: Terrain, x: number, y: number, z: number): boolean => t.height(x, z) > y + 1
+  || ([[3, 0], [-3, 0], [0, 3], [0, -3]] as const).every(([dx, dz]) => t.height(x + dx, z + dz) > y + 1);
 export const isTerrain = (t: TerrainSampler): t is Terrain => 'columns' in t;

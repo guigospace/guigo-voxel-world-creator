@@ -8,6 +8,8 @@ export interface SiteRule {
   hillside?: boolean;
   /** Prefers high ground. */
   high?: boolean;
+  /** Metres of dry ground that it needs under the surface. */
+  deep?: number;
   /** Relative chance when POIs are chosen automatically (0 = only on request). */
   chance?: number;
 }
@@ -18,7 +20,7 @@ export const SITE_RULES: Record<string, SiteRule> = {
   'hunter-camp': { biomes: ['forest', 'snow', 'mountain', 'savanna'], chance: 2 }, 'bandit-camp': { biomes: ['forest', 'badlands', 'desert', 'savanna'], chance: 2 },
   sawmill: { biomes: ['forest', 'jungle', 'snow'], chance: 1.6 }, mine: { biomes: ['mountain', 'badlands', 'snow'], hillside: true, chance: 1.5 }, quarry: { biomes: ['mountain', 'badlands', 'desert'], chance: 1 },
   sanctuary: { chance: 1.2 }, ruins: { chance: 2 }, graveyard: { chance: 1.4 }, 'stone-circle': { biomes: ['plains', 'forest', 'snow'], chance: 1.4 },
-  dungeon: { biomes: ['mountain', 'swamp', 'volcanic', 'forest'], chance: 1.2 }, battlefield: { biomes: ['plains', 'badlands', 'savanna'], chance: 0.8 }, 'wizard-tower': { high: true, chance: 1 },
+  dungeon: { biomes: ['mountain', 'swamp', 'volcanic', 'forest'], deep: 7, chance: 1.2 }, battlefield: { biomes: ['plains', 'badlands', 'savanna'], chance: 0.8 }, 'wizard-tower': { high: true, chance: 1 },
   oasis: { biomes: ['desert'], chance: 1.5 }, 'fishing-hamlet': { shore: true, chance: 1 }, shipwreck: { shore: true, chance: 0.7 },
 };
 /** Settlement params that suit a biome, used when the request does not choose a style. */

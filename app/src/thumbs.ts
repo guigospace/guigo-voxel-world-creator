@@ -18,7 +18,7 @@ function setup(): THREE.WebGLRenderer {
 }
 async function render(g: GeneratorDefinition): Promise<string | null> {
   const r = renderer ?? setup(), view = new WorldView({ castShadow: false, instanceFrom: Infinity }), doc = createWorld();
-  doc.nodes.push({ id: 'x', asset: g.id, params: { seed: 1 }, position: [0, 0, 0] });
+  doc.nodes.push({ id: 'x', asset: g.id, params: g.id === 'dungeon' ? { seed: 1, open: true } : { seed: 1 }, position: [0, 0, 0] });
   try {
     await view.setDocumentAsync(doc, { budgetMs: 8 });
     const box = view.bounds();

@@ -2,7 +2,7 @@
  * A girl walking through a generated world. Reading order: world.ts (the place), girl.ts (the character),
  * player.ts (movement), weather-bar.ts (buttons of the weather), this file (puts everything together). `?seed=12` in the address opens another world.
  */
-import { CollisionWorld, createTerrain, resolveScene } from 'guigo-voxel-world-creator';
+import { CollisionWorld, createTerrain, isUnderground, resolveScene } from 'guigo-voxel-world-creator';
 import * as THREE from 'three';
 import { createAtmosphere, createWorldViewAsync } from 'guigo-voxel-world-creator/render';
 import { FollowCamera } from './follow-camera.js';
@@ -39,19 +39,22 @@ async function start(): Promise<void> {
 
   // sky, sun, fog and weather; rain and snow stop at the highest thing over each point
   const air = createAtmosphere(scene, {
-    ...doc.weather, renderer, lamps: () => view.lights(),
+    ...doc.weather, renderer, lamps: () => view.lights(), underground: (x, y, z) => isUnderground(terrain, x, y, z),
     cover: (x, z) => Math.max(terrain.height(x, z), solids.support(x, z, 0.1, Infinity)),
   }), weatherBar = createWeatherBar(element('weather'), air);
 
-  const follower = new FollowCamera((x, y, z) => y < terrain.height(x, z) + 0.15 || solids.contains(x, y, z));
+  const follower = new FollowCamera((x, y, z) => terrain.isSolid(x, y - 0.15, z) || terrain.isSolid(x, y + 0.15, z) || solids.contains(x, y, z));
   // starts by showing her face, then swings around
   follower.yaw = player.heading + 2.3;
+  let crouch = false, eyes = girl.height * 0.8;
+  const crouchButton = element<HTMLButtonElement>('crouch'), setCrouch = (on: boolean): void => { crouch = on; crouchButton.setAttribute('aria-pressed', String(on)); };
+  crouchButton.onclick = () => { setCrouch(!crouch); crouchButton.blur(); };
   let strolling = true, wavePending = false;
   const setStroll = (on: boolean): void => {
     if (on && !strolling) stroll.resume(player.x, player.z);
     strolling = on; strollButton.setAttribute('aria-pressed', String(on));
   };
-  const input = createInput(canvas, (code) => { if (code === 'KeyE') girl.wave(); if (code === 'KeyP') setStroll(!strolling); weatherBar.key(code); });
+  const input = createInput(canvas, (code) => { if (code === 'KeyE') girl.wave(); if (code === 'KeyP') setStroll(!strolling); if (code === 'KeyC') setCrouch(!crouch); weatherBar.key(code); });
   strollButton.onclick = () => { setStroll(!strolling); strollButton.blur(); };
   element('wave').onclick = (e) => { setStroll(false); wavePending = true; (e.currentTarget as HTMLElement).blur(); };
 
@@ -62,12 +65,15 @@ async function start(): Promise<void> {
     const look = input.takeLook(dt), { right, forward } = input;
     let jump = input.takeJump();
     follower.look(look.dx, look.dy, look.zoom);
-    if (right || forward || jump) setStroll(false);
+    if (right || forward || jump || crouch) setStroll(false);
+    // jumping or running stands her up
+    if (crouch && (jump || input.run)) setCrouch(false);
     const sin = Math.sin(follower.yaw), cos = Math.cos(follower.yaw);
     // screen directions to world directions
     let x = sin * forward - cos * right, z = cos * forward + sin * right;
     if (strolling) { const s = stroll.steer(player.x, player.z, dt); x = s.x; z = s.z; jump = s.jump; }
-    player.update(dt, { x, z, run: input.run && !strolling, jump });
+    player.update(dt, { x, z, run: input.run && !strolling, jump, crouch });
+    eyes += (player.tall * 0.8 - eyes) * (1 - Math.exp(-dt * 8));
 
     girl.group.position.set(player.x, player.smoothY, player.z);
     girl.group.rotation.y = player.heading;
@@ -75,7 +81,8 @@ async function start(): Promise<void> {
     if (wavePending && player.motion === 'Idle') { girl.wave(); wavePending = false; }
     girl.update(dt);
     // with the mouse in charge the camera only turns by itself during a stroll
-    follower.update(dt, player.x, player.smoothY + girl.height * 0.8, player.z, player.heading, player.speed > 0.3 && (strolling || !input.mouseLook));
+    follower.update(dt, player.x, player.smoothY + eyes, player.z, player.heading, player.speed > 0.3 && (strolling || !input.mouseLook));
+    girl.group.visible = !follower.close;
     air.update(dt, follower.camera, girl.group.position); weatherBar.refresh();
     view.setWind(air.wind);
     view.update(follower.camera, time);

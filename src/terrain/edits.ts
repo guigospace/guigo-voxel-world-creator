@@ -18,14 +18,14 @@ export interface EditContext {
 export const FORD_DEPTH = 1;
 const MAX_SHOULDER = 10;
 
-function shapeBounds(s: Shape2D, pad: number): [number, number, number, number] {
+export function shapeBounds(s: Shape2D, pad: number): [number, number, number, number] {
   if (s.shape === 'circle') return [s.x - s.radius - pad, s.z - s.radius - pad, s.x + s.radius + pad, s.z + s.radius + pad];
   const pts: Vec2[] = s.shape === 'polygon' ? s.points : [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const [x, z] = rotate2((a! * s.width) / 2, (b! * s.depth) / 2, s.rotation ?? 0); return [s.x + x, s.z + z]; });
   const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
   return [Math.min(...xs) - pad, Math.min(...zs) - pad, Math.max(...xs) + pad, Math.max(...zs) + pad];
 }
 
-function prepareArea(e: Extract<TerrainEdit, { area: Shape2D }>, ctx: EditContext): PreparedEdit {
+function prepareArea(e: Extract<TerrainEdit, { type: 'flatten' | 'raise' | 'paint' }>, ctx: EditContext): PreparedEdit {
   if (e.type === 'flatten' && (e.falloff === 'auto' || e.keep)) return prepareLevel(e, ctx);
   const falloff = Math.max(0, Number(e.falloff ?? 0)), [x0, z0, x1, z1] = shapeBounds(e.area, falloff);
   const weight = (x: number, z: number): number => { const d = distanceToShape(e.area, x, z); return d <= 0 ? 1 : falloff ? 1 - smoothstep(0, falloff, d) : 0; };
@@ -202,10 +202,10 @@ export function prepareRiver(e: RiverInput, ctx: EditContext): PreparedEdit & { 
   };
 }
 
-/** Prepares an edit against the ground left by the previous ones. Tunnels are handled apart (they carve the finished ground). */
+/** Prepares an edit against the ground left by the previous ones. Tunnels and hollows are handled apart (they carve the finished ground). */
 export function prepareEdit(e: TerrainEdit, ctx: EditContext): PreparedEdit | null {
   switch (e.type) {
-    case 'tunnel': return null;
+    case 'tunnel': case 'hollow': return null;
     case 'path': return e.points.length ? preparePath(e, ctx) : null;
     case 'pads': return preparePads(e, ctx);
     case 'river': return e.points.length ? prepareRiver(e, ctx) : null;

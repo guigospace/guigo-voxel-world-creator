@@ -9,7 +9,7 @@ const cover = new DataTexture(heights, COVER_CELLS, COVER_CELLS, RedFormat, Floa
 cover.minFilter = cover.magFilter = NearestFilter; cover.wrapS = cover.wrapT = RepeatWrapping; cover.needsUpdate = true;
 
 /** Shared by every material and by the falling rain. `state` = snow, wetness, sand. */
-export const surface = { uWeather: { value: new Vector3() }, uCover: { value: cover }, uCoverAt: { value: new Vector3(0, 0, 0) } };
+export const surface = { uWeather: { value: new Vector3() }, uCover: { value: cover }, uCoverAt: { value: new Vector3(0, 0, 0) }, /** Nothing below this height gets wet or white: rooms under the ground. */ uDryBelow: { value: -1e4 } };
 
 /** Height of the highest thing over a point; the map repeats, so it is only valid near `uCoverAt`. */
 export const COVER_GLSL = /* glsl */ `
@@ -40,10 +40,10 @@ export function weathered<M extends Material>(material: M, foliage = '0.0'): M {
           openPoint = instanceMatrix * openPoint;
         #endif
         vOpen = vec4((modelMatrix * openPoint).xyz, inverseTransformDirection(transformedNormal, viewMatrix).y);`);
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vOpen;\nuniform vec3 uWeather;\n${COVER_GLSL}`)
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vOpen;\nuniform vec3 uWeather;\nuniform float uDryBelow;\n${COVER_GLSL}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float wetness = 0.0;
-        if (uWeather.x + uWeather.y + uWeather.z > 0.001 && vOpen.y > coverHeight(vOpen.xyz) - 1.9) {
+        if (uWeather.x + uWeather.y + uWeather.z > 0.001 && vOpen.y > uDryBelow && vOpen.y > coverHeight(vOpen.xyz) - 1.9) {
           vec3 cell = floor(vOpen.xyz * 4.0 + 0.01);
           float patchy = fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453), up = smoothstep(0.3, 0.8, vOpen.w);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.78, 0.6, 0.36), up * step(patchy, uWeather.z) * 0.6);

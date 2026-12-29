@@ -33,6 +33,7 @@ export function transformTerrainEdit(t: Transform, e: TerrainEdit): TerrainEdit 
     case 'flatten': return { ...e, area: transformShape(t, e.area), ...(e.height === undefined ? {} : { height: e.height * t.scale + t.position[1] }) };
     case 'pads': return { ...e, pads: e.pads.map((p) => { const [x, z] = p2([p.x, p.z]); return { ...p, x, z, width: p.width * t.scale, depth: p.depth * t.scale, rotation: (p.rotation ?? 0) + t.rotation, ...(p.height === undefined ? {} : { height: p.height * t.scale + t.position[1] }) }; }) };
     case 'raise': case 'paint': return { ...e, area: transformShape(t, e.area) };
+    case 'hollow': return { ...e, area: transformShape(t, e.area), floor: e.floor * t.scale + t.position[1], ceiling: e.ceiling * t.scale + t.position[1] };
     case 'path': case 'river': return { ...e, points: e.points.map(p2), width: e.width * t.scale };
     case 'tunnel': return { ...e, points: e.points.map((p) => applyTransform(t, p)), radius: e.radius * t.scale };
   }

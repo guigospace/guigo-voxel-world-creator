@@ -56,7 +56,7 @@ export class ColumnGrid {
     if (!(this.voxelSize > 0)) throw new Error('terrain.voxelSize must be greater than 0');
     this.base = baseOf(spec);
     this.patches = new LandNoise((spec.seed | 0) + 4021);
-    this.tunnels = new TunnelSet((spec.edits ?? []).filter((e) => e.type === 'tunnel'), this.voxelSize, (r) => this.texture(r));
+    this.tunnels = new TunnelSet((spec.edits ?? []).filter((e) => e.type === 'tunnel' || e.type === 'hollow'), this.voxelSize, (r) => this.texture(r));
   }
   texture(ref: TextureRef): number {
     const key = typeof ref === 'string' ? ref : JSON.stringify(ref);

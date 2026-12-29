@@ -121,7 +121,7 @@ Colisão, caminhos, cliques e mapa de campanha: [integração com jogos](skills/
 
 `examples/walking-girl.html` abre com dois cliques: a Mel, feita com o
 [guigo-voxel-character-creator](https://github.com/guigospace/guigo-voxel-character-creator), passeia por um vale gerado com vila,
-rio e pontes. O mouse gira a câmera (um clique prende o cursor, Esc solta). Teclas: W A S D anda, Shift corre, Espaço pula, E acena e P liga o passeio automático. Os botões no alto (teclas 1 a 7) chamam cada clima, e N troca dia e noite. Na água funda ela nada.
+rio e pontes. O mouse gira a câmera (um clique prende o cursor, Esc solta). Teclas: W A S D anda, Shift corre, Espaço pula, C agacha (é assim que ela passa sob as grades), E acena e P liga o passeio automático. Os botões no alto (teclas 1 a 7) chamam cada clima, e N troca dia e noite. Na água funda ela nada.
 
 O código está em [examples/walking-girl/src](examples/walking-girl/src) e pode servir de base para um jogo:
 

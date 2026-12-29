@@ -70,6 +70,7 @@ export function findSite(grid: NavGrid, taken: readonly Site[], q: SiteQuery, rn
         if (v.wet > (q.settlement ? 0.07 : 0.004)) continue;
         if (v.wet > 0.004) cost += 7 + v.wet * 120;
         cost += rule.hillside ? Math.abs(v.relief - 9) * 0.6 : v.relief * (q.settlement ? 1.3 : 0.9) + (q.settlement ? Math.max(0, v.relief - 6) * 1.5 + Math.max(0, v.level - 14) * 0.2 : 0);
+        const sea = grid.terrain.waterLevel; if (rule.deep && sea !== null && v.level - sea < rule.deep) cost += 12;
         if (rule.high) cost -= Math.min(6, v.level * 0.12);
       }
       if (rule.biomes && !rule.biomes.includes(grid.terrain.columns.field.biome(x, z, v.level))) cost += 6;
