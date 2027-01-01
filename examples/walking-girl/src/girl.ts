@@ -30,8 +30,9 @@ export interface Girl {
   update(dt: number): void;
 }
 
-export function createGirl(): Girl {
-  const character = createCharacter(LOOK), group = character.group, mixer = new THREE.AnimationMixer(group);
+/** `look` replaces parts of hers: other examples reuse the animations with their own character. */
+export function createGirl(look: Partial<typeof LOOK> & Record<string, unknown> = {}): Girl {
+  const character = createCharacter({ ...LOOK, ...look }), group = character.group, mixer = new THREE.AnimationMixer(group);
   character.prepareClips(['Idle', 'Walk', 'Run', 'Swim', 'JumpAir', 'Crouch', 'CrouchWalk', 'Wave']);
   const face = character.createFaceLife({ seed: 7 });
   group.scale.setScalar(SCALE);

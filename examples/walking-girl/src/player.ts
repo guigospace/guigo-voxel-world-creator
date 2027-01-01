@@ -9,6 +9,8 @@ export interface Intent {
   /** Wants to stay low. Under something low she stays crouched anyway. */
   crouch?: boolean;
 }
+/** What she needs to know about the ground; a `Terrain` is one. */
+export type Ground = Pick<Terrain, 'spec' | 'height' | 'floorBelow' | 'ceilingAbove' | 'waterSurface'>;
 const CRAWL = 0.95, WALK = 1.7, RUN = 4.2, SWIM = 1.6, JUMP = 5.4, GRAVITY = 15;
 /** Height while crouched, as a part of the standing height. */
 const LOW = 0.86;
@@ -30,7 +32,7 @@ export class Player {
   private fall = 0;
   private grounded = true;
 
-  constructor(private readonly terrain: Terrain, private readonly solids: CollisionWorld, private readonly height: number) {}
+  constructor(private readonly terrain: Ground, private readonly solids: CollisionWorld, private readonly height: number) {}
 
   /** Metres from the feet to the top of the head right now. */
   get tall(): number { return this.crouching ? this.height * LOW : this.height; }

@@ -2,7 +2,6 @@ import { noise, type Voxels } from 'guigo-voxel-engine';
 import { VoxelGrid, type VoxelTarget } from './grid.js';
 import type { BufferGeometry } from 'three';
 import { textureSampler } from '../textures/registry.js';
-import { insidePolygon2 } from './math.js';
 import type { Blueprint, BlueprintPart, Motion, RGB, Vec3, VoxelOp } from './types.js';
 
 type Emit = (x: number, y: number, z: number) => void;
@@ -78,8 +77,19 @@ function rasterize(op: VoxelOp, emit: Emit, emitAlt: Emit): void {
       const us = op.points.map((p) => p[0]), ws = op.points.map((p) => p[1]);
       const u0 = Math.floor(Math.min(...us)), u1 = Math.ceil(Math.max(...us)), w0 = Math.floor(Math.min(...ws)), w1 = Math.ceil(Math.max(...ws));
       guard(op, u1 - u0, op.end - op.start, w1 - w0);
+      // one look at the edges per row instead of one per cell: the same answer as insidePolygon2
+      const wide = u1 - u0, tall = w1 - w0, inside = new Uint8Array(wide * tall);
+      for (let j = 0; j < tall; j++) {
+        const pw = w0 + j + 0.5;
+        op.points.forEach(([ui, wi], i) => {
+          const [uj, wj] = op.points[(i || op.points.length) - 1]!;
+          if (wi > pw === wj > pw) return;
+          const cross = ((uj - ui) * (pw - wi)) / (wj - wi) + ui;
+          for (let k = 0; k < wide && u0 + k + 0.5 < cross; k++) inside[k * tall + j]! ^= 1;
+        });
+      }
       for (let u = u0; u < u1; u++) for (let w = w0; w < w1; w++) {
-        if (!insidePolygon2(u + 0.5, w + 0.5, op.points)) continue;
+        if (!inside[(u - u0) * tall + w - w0]) continue;
         for (let i = op.start; i < op.end; i++) {
           if (op.axis === 'y') emit(u, i, w); else if (op.axis === 'z') emit(u, w, i); else emit(i, w, u);
         }

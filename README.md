@@ -7,7 +7,7 @@ catálogo pode ser usado como **pacote** (no código do jogo), **servidor MCP** 
 
 ![Mundo gerado: cidade, castelo, vila, montanhas e pontos de interesse](previews/world.png)
 
-São 245 geradores e 301 texturas. Tudo sai pronto para uso e continua editável.
+São 257 geradores e 319 texturas. Tudo sai pronto para uso e continua editável.
 
 | Área | O que tem |
 |---|---|
@@ -140,6 +140,20 @@ O código está em [examples/walking-girl/src](examples/walking-girl/src) e pode
 | `weather-bar.ts` | botões de clima e hora |
 
 Depois de mudar algo: `npm run build` (só se mexeu no pacote) e `npm run build:example`.
+
+## Conceito: Masmorra da Fenda
+
+![Masmorra da Fenda](previews/rift-dungeon.jpg)
+
+Masmorra de vários níveis feita a partir de uma arte de conceito. `examples/rift-dungeon.html` abre com dois cliques: os botões mostram
+seis pontos de vista e **Explorar a pé** percorre o lugar. No catálogo ela é `rift-dungeon` (o preset `diorama` tira o teto e a parede da
+frente, bom para o editor), e as peças servem em outros mundos: `bone-tower`, `bio-dome`, `reality-rift`, `giant-bones`,
+`petrified-guardian` e `cave-explorer`. O código está em [src/concepts/rift-dungeon](src/concepts/rift-dungeon); `plan.ts` diz onde fica cada coisa.
+Depois de mudar algo: `npm run build` e `npm run build:rift`.
+
+Para rodar como jogo, a luz da fenda e das tochas é calculada uma vez e gravada em um mapa 3D (`LightVolume`), o cenário é dividido em blocos
+de 16 m (`chunks`) e o brilho usa poucos passes ([post.ts](examples/rift-dungeon/src/post.ts)). Os dois primeiros servem para qualquer mundo:
+veja [como usar em um jogo](skills/voxel-world-creator/references/game-integration.md).
 
 ## Níveis de edição
 

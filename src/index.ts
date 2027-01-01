@@ -11,5 +11,6 @@ export * from './settlements/index.js';
 export * from './fortress/index.js';
 export * from './worldmap/index.js';
 export * from './world/index.js';
+export * from './concepts/index.js';
 export * from './export/index.js';
 export * from './collision/index.js';

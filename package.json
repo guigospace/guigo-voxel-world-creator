@@ -44,7 +44,8 @@
     "build:catalog": "tsx scripts/build-catalog.ts",
     "build:app": "tsx scripts/build-app.ts editor",
     "build:example": "tsx scripts/build-app.ts example",
-    "build:all": "npm run build && npm run build:bundle && npm run build:catalog && npm run build:app && npm run build:example",
+    "build:rift": "tsx scripts/build-app.ts rift",
+    "build:all": "npm run build && npm run build:bundle && npm run build:catalog && npm run build:app && npm run build:example && npm run build:rift",
     "prepare": "npm run build"
   },
   "peerDependencies": {

@@ -5,7 +5,7 @@ import { applyTransform } from '../core/math.js';
 import { isTerrain, type Terrain } from '../terrain/sampler.js';
 import type { WorldDocument } from '../core/types.js';
 import { GeometryStore } from './geometry-store.js';
-import { lodFactors, modelSize, type LODOptions } from './lod.js';
+import { lodFactors, modelSize, VOXEL_RATIO, type LODOptions } from './lod.js';
 import { BatchLayer } from './batch-layer.js';
 import { isInterior, ModelBatch, modelMesh } from './model-batch.js';
 import { backdropKey, backdropSteps } from '../world/backdrop.js';
@@ -18,6 +18,10 @@ import { TerrainLayer } from './terrain-layer.js';
 export interface WorldViewOptions extends LODOptions {
   /** From this number of copies on, a model joins the shared batches with levels of detail (default 3; 1 = everything, the fastest for games). Furniture inside buildings always does. */
   instanceFrom?: number;
+  /** Metres per block for big single models (a cavern, a castle): only the blocks in sight are drawn, and the far ones simplified. Their mesh is then a parent of blocks. Default: whole models; 16 suits games with rooms and caves. */
+  chunks?: number;
+  /** Metres around the camera in which the blocks keep full detail. Default: until a voxel gets smaller than some 3 pixels. */
+  chunkReach?: number;
   /** Default true. Lights and the renderer are yours: turn their shadows on too. */
   castShadow?: boolean;
   /** The ground also casts shadows (default false: costly and rarely visible). */
@@ -69,6 +73,7 @@ export class WorldView {
   private scene: ResolvedScene = { models: [], terrain: null, warnings: [] };
   private textures = '[]';
   private run = 0;
+  private readonly eye = new Vector3();
   private disposed = false;
   constructor(private readonly options: WorldViewOptions = {}) {
     this.group.name = 'world'; this.models.name = 'models';
@@ -97,6 +102,8 @@ export class WorldView {
   /** Call every frame: chooses levels of detail and moves water and plants. `time` in seconds. */
   update(camera: Camera, time: number = performance.now() / 1000): void {
     this.layer.update(camera, time);
+    camera.getWorldPosition(this.eye);
+    for (const b of this.batches.values()) b.update(this.eye);
     this.terrain.setTime(time); setMotionTime(time); this.effects?.setTime(time); (this.backdrop?.userData.setTime as ((t: number) => void) | undefined)?.(time);
   }
   /** Multiplies the `wind` option: 0 = calm, 1 = as given, 3 = storm. See `Atmosphere.wind`. */
@@ -218,14 +225,17 @@ export class WorldView {
     if (old?.signature === signature) return;
     try {
       const o = this.options;
-      let geometry = this.store.build(models[0]!), factors: number[] | null = null;
-      const inside = isInterior(models[0]!), batched = geometry.layered || (o.instanceFrom ?? 3) < Infinity && (inside || models.length >= (o.instanceFrom ?? 3));
+      const inside = isInterior(models[0]!), many = (o.instanceFrom ?? 3) < Infinity && (inside || models.length >= (o.instanceFrom ?? 3));
+      // what may be cut into blocks gets its simplified level now: compiling a big model twice costs seconds
+      let geometry = this.store.build(models[0]!, o.chunks && !many ? [1, 2] : [1]), factors: number[] | null = null;
+      const batched = geometry.layered || many;
       if (batched) { factors = inside ? [1] : lodFactors(modelSize(geometry), geometry.voxelSize).filter((f) => f < 8 || !geometry.layered); geometry = this.store.build(models[0]!, factors); }
-      const settings = { ...o, castShadow: (o.castShadow ?? true) && !geometry.layered };
+      const blocks = !batched && o.chunks && modelSize(geometry) > o.chunks * 1.5 && !geometry.levels.get(1)!.hasAttribute('motion') ? { size: o.chunks / models[0]!.transform.scale, reach: o.chunkReach ? o.chunkReach / models[0]!.transform.scale : geometry.voxelSize * 2 * VOXEL_RATIO * (o.detail ?? 1) } : null;
+      const settings = { ...o, ...(blocks ? { blocks } : {}), castShadow: (o.castShadow ?? true) && !geometry.layered };
       if (old) this.dropBatch(key, old);
       const batch = new ModelBatch(signature, geometry, models, this.models, this.layer, factors, settings);
       this.batches.set(key, batch);
-      if (batch.instanced) this.store.release(key);
+      if (batch.instanced || !blocks) this.store.release(key);
       models.forEach((model, index) => {
         const visible = !this.hidden.has(model.path);
         this.placed.set(model.path, { model, geometry, batch, index, visible });

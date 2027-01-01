@@ -10,7 +10,7 @@ export interface LODOptions {
   maxDistance?: number;
 }
 /** Metres of distance per metre of voxel before the next reduction: about 3 pixels per voxel on a 1080p screen. */
-const VOXEL_RATIO = 380;
+export const VOXEL_RATIO = 380;
 /** A model is dropped when it is this many times further than its size. */
 const SIZE_RATIO = 220;
 const FACTORS = [1, 2, 4, 8] as const;

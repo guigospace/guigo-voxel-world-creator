@@ -19,6 +19,7 @@ scene.add(view.group);                       // renderer belongs to the game; li
 renderer.setAnimationLoop((ms) => { view.update(camera, ms / 1000); renderer.render(scene, camera); });
 ```
 `update` is required every frame: it chooses levels of detail. Games should pass `{ instanceFrom: 1 }`: every model then shares a few draw calls, which is many times cheaper than one mesh per model. Large worlds: `await createWorldViewAsync(doc, { onProgress })`.
+Big single models (a cavern, a castle): `{ chunks: 16 }` draws only the 16 m blocks in sight and simplifies the far ones; `getObject(path)` is then the parent of the blocks.
 
 | Need | Call |
 |---|---|
@@ -47,6 +48,22 @@ air.update(dt, camera, player.position); view.setWind(air.wind); view.update(cam
 air.setWeather('snow', { intensity: 0.7 }); air.setHour(21); air.dayLength = 600; air.strike();
 ```
 Kinds: normal, sunny, cloudy, rain, storm, snow, sandstorm. It brings sun, moon, ambient light, sky and `scene.fog`: do not add your own. Snow, wetness and sand on surfaces are shared by all views of the page; draw icons inside `withDrySurfaces(() => ...)`. In the document: `weather: { kind, intensity, hour, dayLength }`.
+
+## Many lamps that never move
+
+Each real light costs in every pixel. Bake the fixed ones into a light volume: two texture lookups, with any number of lamps. Keep 1 or 2 real lights for a torch in the hand or a spell.
+
+```ts
+import { LightVolume } from 'guigo-voxel-world-creator/render';
+const volume = await LightVolume.create({
+  min: [-50, 0, -50], size: [100, 40, 100],    // world metres; the default cell of 1 m takes 12 bytes per cubic metre
+  lights: view.lights().map((l) => ({ position: l, color: l.color ?? '#ff9a45', intensity: 30, distance: 17, decay: 1.5, flame: true })),
+  blocked: (x, y, z) => solids.contains(x, y, z), // optional: walls hold the light back
+});
+volume.apply(scene);                           // again for what is created later (enemies, chests) and after view.setDocument
+volume.update(seconds);                        // every frame: flames tremble
+```
+It gives no shine and no sharp shadows. Full example: `examples/rift-dungeon`.
 
 ## Furniture
 
