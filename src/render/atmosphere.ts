@@ -13,6 +13,10 @@ export interface AtmosphereOptions extends WeatherSpec {
   renderer?: WebGLRenderer;
   /** Default true; false = the sky changes but nothing fades with the distance (maps seen from above). */
   fog?: boolean;
+  /** Multiplies the distance at which fog hides things (default 1): 4 = clear air for a skyline a kilometre away. */
+  sight?: number;
+  /** Side where the sun goes down: 1 = +X (default), -1 = -X. */
+  sunset?: 1 | -1;
   /** Metres around the target with shadows (default 32), pixels of the shadow map (default 2048) and frames between renewals (default 2). */
   shadowReach?: number; shadowMapSize?: number; shadowEvery?: number;
   /** Height of the highest thing over a point (ground, roof): rain and snow stop there. Default: they fall everywhere. */
@@ -150,13 +154,13 @@ export class Atmosphere {
     at(TOP, h, u.uTop.value).lerp(grey, look.haze * 0.85).lerp(dust, look.dust * 0.8);
     at(LOW, h, u.uLow.value).lerp(grey, look.haze).lerp(dust, look.dust);
     if (flash) { u.uTop.value.lerp(WHITE, flash * 0.35); u.uLow.value.lerp(WHITE, flash * 0.3); }
-    fog.color.copy(u.uLow.value); fog.near = look.fogNear; fog.far = look.fogFar;
+    fog.color.copy(u.uLow.value); fog.near = look.fogNear * (this.options.sight ?? 1); fog.far = look.fogFar * (this.options.sight ?? 1);
     at(CLOUD, h, u.uCloudLit.value).multiplyScalar(1 - look.gloom * 0.55).lerp(dust, look.dust * 0.7); u.uCloudDark.value.copy(u.uCloudLit.value).multiplyScalar(0.62).lerp(u.uTop.value, 0.3);
     if (flash) u.uCloudDark.value.lerp(WHITE, flash * 0.6);
     u.uNight.value = night; u.uClouds.value = look.clouds; u.uVeil.value = Math.min(1, look.haze + look.dust);
 
     // steps of a few minutes, so the edges of the shadows do not crawl
-    const arc = ((Math.round(h * 24) / 24 - 6) / 12) * Math.PI, high = Math.sin(arc), d = this.direction.set(-Math.cos(arc) * 0.9, high, 0.45).normalize();
+    const arc = ((Math.round(h * 24) / 24 - 6) / 12) * Math.PI, high = Math.sin(arc), d = this.direction.set(-Math.cos(arc) * 0.9 * (this.options.sunset ?? 1), high, 0.45).normalize();
     u.uSunDir.value.copy(d);
     // at night the moon, on the other side, gives the light
     if (high < 0) d.set(-d.x, -d.y, -d.z);

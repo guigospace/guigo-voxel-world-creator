@@ -1,5 +1,5 @@
 /**
- * Builds self-contained pages that open from the disk: npx tsx scripts/build-app.ts [editor|example|rift] (default: all).
+ * Builds self-contained pages that open from the disk: npx tsx scripts/build-app.ts [editor|example|rift|floripa] (default: all).
  * The examples import the package by name, like a game does, so run `npm run build` first.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -11,6 +11,7 @@ const PAGES: Record<string, Page> = {
   editor: { html: 'app/src/index.html', script: 'app/src/main.ts', style: 'app/src/style.css', out: 'app/editor.html' },
   example: { html: 'examples/walking-girl/index.html', script: 'examples/walking-girl/src/main.ts', style: 'examples/walking-girl/src/style.css', out: 'examples/walking-girl.html' },
   rift: { html: 'examples/rift-dungeon/index.html', script: 'examples/rift-dungeon/src/main.ts', style: 'examples/rift-dungeon/src/style.css', out: 'examples/rift-dungeon.html' },
+  floripa: { html: 'examples/floripa-centro/index.html', script: 'examples/floripa-centro/src/main.ts', style: 'examples/floripa-centro/src/style.css', out: 'examples/floripa-centro.html' },
 };
 const at = (p: string): string => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const bundle = async (entry: string): Promise<string> => {

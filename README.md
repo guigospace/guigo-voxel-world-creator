@@ -155,6 +155,20 @@ Para rodar como jogo, a luz da fenda e das tochas é calculada uma vez e gravada
 de 16 m (`chunks`) e o brilho usa poucos passes ([post.ts](examples/rift-dungeon/src/post.ts)). Os dois primeiros servem para qualquer mundo:
 veja [como usar em um jogo](skills/voxel-world-creator/references/game-integration.md).
 
+## Conceito: Centro Histórico de Florianópolis
+
+![Centro Histórico de Florianópolis](previews/floripa-centro.jpg)
+
+Mercado Público, Praça XV de Novembro com a Figueira, Palácio Cruz e Sousa, Casa da Alfândega, Catedral e o cais, com a ponte Hercílio Luz ao
+fundo. `examples/floripa-centro.html` abre com dois cliques: sete vistas, três horas do dia e **Explorar a pé**; `?seed=3` no endereço muda casas,
+árvores e pessoas. O traçado das ruas vem do OpenStreetMap (© colaboradores do OpenStreetMap, ODbL). Licenças: o mar fica onde estava antes do
+aterro, a ponte está em tamanho real mas mais perto e um pouco girada, e os quarteirões comuns têm sobrados no lugar dos prédios de hoje.
+
+No catálogo: `floripa-centro` (a cidade) e `floripa-horizonte` (ponte e as duas margens), sobre o terreno `floripa-bay` de 440 x 400 m, e peças
+soltas como `mercado-publico`, `palacio-cruz-e-sousa`, `figueira-centenaria`, `ponte-hercilio-luz` e `sobrado-floripa`. O código está em
+[src/concepts/floripa-centro](src/concepts/floripa-centro); `plan.ts` diz onde fica cada coisa e `fachada.ts` desenha arcos, cunhais e balaústres.
+Depois de mudar algo: `npm run build` e `npm run build:floripa`.
+
 ## Níveis de edição
 
 1. Escolher outro modelo pronto ou mudar os parâmetros.

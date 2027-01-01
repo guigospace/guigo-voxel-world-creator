@@ -18,9 +18,11 @@ export interface BackdropInstances { asset: string; voxelSize: number; geometry:
 /** Metres, in the space of the terrain. `land` and `water` have one geometry per side of the map. */
 export interface BackdropData { land: BufferGeometry[]; water: BufferGeometry[]; instances: BackdropInstances[] }
 
-/** Block size in metres and where the band ends: at least so many metres, or this share of the distance. */
+/** Block size in metres and where the band ends: at least so many metres, or this share of the distance (up to `WIDE` metres of it: further away small blocks are wasted). */
 const BANDS = [[0.5, 14, 0.03], [1, 40, 0.09], [2, 110, 0.26], [4, 230, 0.55], [8, 0, 1]] as const;
-const BLEND = 45;
+const BLEND = 45, WIDE = 600;
+/** Under this much water the ground is one plain colour, so open sea costs next to nothing. */
+const DEEP = 4.5;
 
 const means = new Map<string, RGB>();
 /** Mean colour of a texture: from far away that is most of what one sees. */
@@ -82,13 +84,20 @@ function strip(land: Land, ground: QuadList, water: QuadList, x0: number, x1: nu
   const nx = Math.max(1, Math.round((x1 - x0) / cell)), nz = Math.max(1, Math.round((z1 - z0) / cell)), dx = (x1 - x0) / nx, dz = (z1 - z0) / nz, step = Math.max(cell / 4, 0.25), W = nx + 2;
   const h = new Float64Array(W * (nz + 2)), at = (i: number, j: number): number => h[(j + 1) * W + i + 1]!;
   for (let j = -1; j <= nz; j++) for (let i = -1; i <= nx; i++) h[(j + 1) * W + i + 1] = Math.round(land.height(x0 + (i + 0.5) * dx, z0 + (j + 0.5) * dz) / step) * step;
+  // flat neighbours of one colour join along X
+  type Run = { from: number; to: number; y: number; ref: TextureRef | null; shade: number };
+  const end = (list: QuadList, r: Run | null, Z0: number, Z1: number): null => { if (r) list.add([r.from, r.y, Z0, r.from, r.y, Z1, r.to, r.y, Z1, r.to, r.y, Z0], [0, 1, 0], mean(r.ref ?? 'water'), r.shade); return null; };
+  const extend = (list: QuadList, r: Run | null, next: Run, Z0: number, Z1: number): Run => { if (r && r.y === next.y && r.ref === next.ref && r.shade === next.shade) { r.to = next.to; return r; } end(list, r, Z0, Z1); return next; };
+  let bedRun: Run | null = null, seaRun: Run | null = null;
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-    const X0 = x0 + i * dx, X1 = X0 + dx, Z0 = z0 + j * dz, Z1 = Z0 + dz, x = X0 + dx / 2, z = Z0 + dz / 2, y = at(i, j);
+    const X0 = x0 + i * dx, X1 = X0 + dx, Z0 = z0 + j * dz, Z1 = Z0 + dz, x = X0 + dx / 2, z = Z0 + dz / 2, y = at(i, j), last = i === nx - 1;
     const slope = Math.max(Math.abs(at(i + 1, j) - at(i - 1, j)) / (2 * dx), Math.abs(at(i, j + 1) - at(i, j - 1)) / (2 * dz)), ref = land.surface(x, z, y, slope), w = land.water(x, z, y);
-    ground.add([X0, y, Z0, X0, y, Z1, X1, y, Z1, X1, y, Z0], [0, 1, 0], land.color(ref, x, y - 0.01, z, cell));
-    if (w !== null) water.add([X0, w, Z0, X0, w, Z1, X1, w, Z1, X1, w, Z0], [0, 1, 0], mean('water'), depthShade(w - y));
+    if (w !== null && w - y >= DEEP) bedRun = extend(ground, bedRun, { from: X0, to: X1, y, ref, shade: 1 }, Z0, Z1);
+    else { bedRun = end(ground, bedRun, Z0, Z1); ground.add([X0, y, Z0, X0, y, Z1, X1, y, Z1, X1, y, Z0], [0, 1, 0], land.color(ref, x, y - 0.01, z, cell)); }
+    seaRun = w === null ? end(water, seaRun, Z0, Z1) : extend(water, seaRun, { from: X0, to: X1, y: w, ref: null, shade: depthShade(w - y) }, Z0, Z1);
+    if (last) { bedRun = end(ground, bedRun, Z0, Z1); seaRun = end(water, seaRun, Z0, Z1); }
     // sides reach a little lower where another band begins, so no gap shows
-    const side = (n: number, last: boolean): number => (last ? Math.min(n, y) - cell : n);
+    const side = (n: number, edge: boolean): number => (edge ? Math.min(n, y) - cell : n);
     const wall = (low: number, put: (a: number, b: number, c: RGB) => void): void => {
       // tall sides show their layers of earth and rock
       const rows = Math.min(6, Math.max(1, Math.round((y - low) / Math.max(step, 0.5))));
@@ -164,7 +173,7 @@ export function* backdropSteps(terrain: Terrain, spec: BackdropSpec = {}): Gener
   const sides = Array.from({ length: 4 }, () => ({ ground: new QuadList(), water: new QuadList() }));
   let a = 0;
   for (const [cell, least, share] of BANDS) {
-    const b = Math.min(share === 1 ? Infinity : distance, Math.max(a + cell, Math.round(Math.max(share === 1 ? distance : Math.min(least, distance * 0.6), distance * share) / 8) * 8)), X = hx + b, Z = hz + b, x = hx + a, z = hz + a;
+    const b = Math.min(share === 1 ? Infinity : distance, Math.max(a + cell, Math.round(Math.max(share === 1 ? distance : Math.min(least, distance * 0.6), Math.min(distance, WIDE) * share) / 8) * 8)), X = hx + b, Z = hz + b, x = hx + a, z = hz + a;
     if (b <= a) continue;
     const put = (s: number, x0: number, x1: number, z0: number, z1: number): void => strip(land, sides[s]!.ground, sides[s]!.water, x0, x1, z0, z1, cell);
     put(0, x, X, -Z, Z); yield; put(1, -X, -x, -Z, Z); yield; put(2, -x, x, z, Z); yield; put(3, -x, x, -Z, -z); yield;

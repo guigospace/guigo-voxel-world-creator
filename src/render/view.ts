@@ -230,7 +230,7 @@ export class WorldView {
       let geometry = this.store.build(models[0]!, o.chunks && !many ? [1, 2] : [1]), factors: number[] | null = null;
       const batched = geometry.layered || many;
       if (batched) { factors = inside ? [1] : lodFactors(modelSize(geometry), geometry.voxelSize).filter((f) => f < 8 || !geometry.layered); geometry = this.store.build(models[0]!, factors); }
-      const blocks = !batched && o.chunks && modelSize(geometry) > o.chunks * 1.5 && !geometry.levels.get(1)!.hasAttribute('motion') ? { size: o.chunks / models[0]!.transform.scale, reach: o.chunkReach ? o.chunkReach / models[0]!.transform.scale : geometry.voxelSize * 2 * VOXEL_RATIO * (o.detail ?? 1) } : null;
+      const blocks = !batched && o.chunks && modelSize(geometry) > o.chunks * 1.5 && !geometry.levels.get(1)!.hasAttribute('motion') ? { size: Math.max(o.chunks / models[0]!.transform.scale, geometry.voxelSize * 32), reach: o.chunkReach ? o.chunkReach / models[0]!.transform.scale : geometry.voxelSize * 2 * VOXEL_RATIO * (o.detail ?? 1) } : null;
       const settings = { ...o, ...(blocks ? { blocks } : {}), castShadow: (o.castShadow ?? true) && !geometry.layered };
       if (old) this.dropBatch(key, old);
       const batch = new ModelBatch(signature, geometry, models, this.models, this.layer, factors, settings);
